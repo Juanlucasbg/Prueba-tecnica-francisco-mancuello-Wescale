@@ -17,10 +17,13 @@ worker:
 once:
 	$(PY) scripts/run_once.py
 
+review:
+	$(PY) scripts/review.py list
+
 test:
 	$(PY) -m pytest -q
 
 reset:
 	$(COMPOSE) down -v
 
-.PHONY: setup seed worker once test reset
+.PHONY: setup seed worker once review test reset

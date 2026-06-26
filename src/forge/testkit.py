@@ -29,6 +29,19 @@ def job_status(job_id):
         row = conn.execute("SELECT status FROM jobs WHERE id = %s", (job_id,)).fetchone()
         return row["status"] if row else None
 
+def job_row(job_id):
+    with connect() as conn:
+        return conn.execute("SELECT * FROM jobs WHERE id = %s", (job_id,)).fetchone()
+
+def expire_lease(job_id):
+    """Force a claimed job's lease into the past so the next claim reclaims it."""
+    with connect() as conn:
+        conn.execute(
+            "UPDATE jobs SET locked_until = now() - interval '1 hour' WHERE id = %s",
+            (job_id,),
+        )
+        conn.commit()
+
 def item_count():
     with connect() as conn:
         return conn.execute("SELECT count(*) AS n FROM items").fetchone()["n"]
